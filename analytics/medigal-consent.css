@@ -1,0 +1,35 @@
+/* Medigal — non-blocking, accessible analytics-only consent UI */
+#medigal-analytics-consent { font-family: "Plus Jakarta Sans", system-ui, sans-serif; }
+#medigal-analytics-consent [hidden] { display: none !important; }
+.mg-consent-banner {
+  position: fixed; z-index: 2147483000; bottom: 16px; left: 16px;
+  max-width: min(660px, calc(100vw - 32px)); padding: 18px 20px;
+  background: #102b32; color: #f7faf9; border: 1px solid rgba(255,255,255,.19);
+  border-radius: 16px; box-shadow: 0 16px 46px rgba(0,0,0,.26);
+  display: flex; flex-direction: column; gap: 14px;
+}
+.mg-consent-copy strong { font-size: 15px; font-weight: 700; }
+.mg-consent-copy p { margin: 6px 0 0; font-size: 13px; line-height: 1.65; color: #d3e2e0; }
+.mg-consent-copy a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.mg-consent-actions { display: flex; gap: 10px; }
+.mg-consent-button { cursor: pointer; border: 1px solid #d5e6e2; color: #fff;
+  background: transparent; padding: 10px 24px; min-height: 44px;
+  font: inherit; font-size: 13px; font-weight: 700; border-radius: 10px; }
+.mg-consent-accept { color: #102b32; background: #e6f4f0; border-color: #e6f4f0; }
+.mg-consent-button:hover { filter: brightness(1.09); }
+.mg-consent-button:focus-visible, .mg-consent-manage:focus-visible {
+  outline: 3px solid #55d8af; outline-offset: 3px;
+}
+.mg-consent-manage {
+  position: fixed; bottom: 16px; left: 16px; z-index: 2147482999;
+  min-height: 36px; padding: 6px 12px; font: inherit; font-size: 12px;
+  border: 1px solid #bbcfc8; background: #fff; color: #1b403e;
+  border-radius: 20px; box-shadow: 0 3px 12px rgba(0,0,0,.12); cursor: pointer;
+}
+@media (max-width: 500px) {
+  .mg-consent-banner { bottom: 12px; left: 12px; max-width: calc(100vw - 24px);
+    padding: 16px; border-radius: 14px; }
+  .mg-consent-actions > * { flex: 1; }
+  .mg-consent-button { padding: 10px 8px; }
+  .mg-consent-manage { left: 10px; bottom: 10px; }
+}
