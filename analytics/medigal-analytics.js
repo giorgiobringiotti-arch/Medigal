@@ -1,6 +1,6 @@
-/* Medigal · GA4 business event tracking (consent-first, no PII).
- * Active only after a real G- Measurement ID is configured in index.html.
- * This standalone integration keeps the distributed React bundle untouched.
+/* Medigal · Misurazione GA4 dei percorsi di contatto, con consenso preventivo.
+ * Attiva solo con l'ID G- verificato nello stream Web dedicato.
+ * Il codice React compilato rimane invariato.
  */
 (function () {
   "use strict";
@@ -8,7 +8,7 @@
   const meta = document.querySelector('meta[name="medigal-ga4-measurement-id"]');
   const measurementId = (meta && meta.content ? meta.content : "").trim();
   if (!/^G-[A-Z0-9]{6,}$/.test(measurementId)) {
-    // Intentional fail-closed state: an unverified stream must never receive data.
+    // Senza uno stream verificato, nessun invio dati e nessun caricamento del tag.
     return;
   }
 
@@ -40,8 +40,8 @@
   let lastPath = location.pathname;
   let ultimoFiltro = new URLSearchParams(location.search).get("categoria") || "tutti";
 
-  // Only coarse, non-personal categories. Never send message texts, form
-  // values, phone numbers, emails, device names, URLs or product slugs.
+  // Solo indicatori aggregati: nessun testo del modulo, numero, email,
+  // nome di dispositivo, indirizzo URL o identificativo di terapia.
   function areaSito() {
     const path = location.pathname.replace(/\/+$/, "") || "/";
     if (path === "/") return "pagina_iniziale";
@@ -69,8 +69,7 @@
 
   function loadTag() {
     if (tagInitialized || choice !== "granted") return;
-    // Basic consent mode: do not download Google's JS or transmit pings
-    // until the visitor has explicitly opted in.
+    // Modalità base: non caricare gli script Google prima dell'accettazione.
     window.dataLayer = window.dataLayer || [];
     if (typeof window.gtag !== "function") {
       window.gtag = function () { window.dataLayer.push(arguments); };
@@ -98,7 +97,7 @@
   }
 
   function clearAnalyticsCookies() {
-    // Only GA cookies on this site; never touch application cookies.
+    // Rimuovere solo i cookie GA del sito, senza toccare quelli applicativi.
     const host = location.hostname.replace(/^www\./, "");
     document.cookie.split(";").forEach(function (item) {
       const name = item.split("=")[0].trim();
@@ -118,8 +117,7 @@
     if (next === "granted") {
       loadTag();
     } else if (hadConsent) {
-      // Existing Google JS cannot be un-loaded reliably: deny, clear cookies,
-      // and reload with Basic Consent Mode blocking Google entirely.
+      // Alla revoca negare i permessi, eliminare i cookie e ricaricare la pagina.
       if (typeof window.gtag === "function") {
         window.gtag("consent", "update", consentDefaults);
       }
@@ -138,7 +136,7 @@
   }
 
   function showPreferences() {
-    preferencesOpen = true; // Keep existing consent until a new decision.
+    preferencesOpen = true; // Non modificare la scelta salvata finché l'utente non conferma.
     refreshBanner();
     const reject = banner.querySelector('[data-medigal-choice="denied"]');
     if (reject) reject.focus();
@@ -198,7 +196,7 @@
       send("clic_contatto", Object.assign({ canale_contatto: "whatsapp" }, category));
       return;
     }
-    // Never include ?prodotto=, product names or any URL in the event.
+    // Non includere nome prodotto, query string o URL nell'evento.
     if (url.origin === location.origin && url.pathname === "/contatti" &&
         /richiedi preventivo/i.test(link.textContent || "")) {
       send("clic_richiesta_preventivo", category);
@@ -212,9 +210,8 @@
     send("inizio_modulo_preventivo");
   }
 
-  // The bundled app validates the form and then calls window.open(wa.me...)
-  // with a prefilled message. Track only the handoff, never message content.
-  // This is NOT a confirmed WhatsApp message or a generated lead.
+  // Il modulo apre WhatsApp con testo precompilato: misurare soltanto il passaggio.
+  // Non significa messaggio inviato né contatto commerciale ricevuto.
   const nativeOpen = window.open;
   window.open = function () {
     const result = nativeOpen.apply(window, arguments);
