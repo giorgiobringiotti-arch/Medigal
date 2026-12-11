@@ -1,6 +1,6 @@
 # Medigal — piano di misurazione GA4 (in italiano)
 
-**Stato: predisposto, NON attivo in Production.** Il branch `feature/ga4-consent-business-events` contiene la configurazione; nel file `index.html` il campo `medigal-ga4-measurement-id` è deliberatamente vuoto perché il vero Measurement ID `G-...` di Medigal non è stato verificato. Nessun identificativo di altri clienti può essere riutilizzato.
+**Stato: GA4 collegato esclusivamente nel branch di anteprima; NON attivo in Production.** Proprietà dedicata **Medigal – Sito Web**: Property ID `569337043`; stream **Medigal Web**: Measurement ID `G-H0Q91NS235` (dopo H c'è uno zero), verificati nella configurazione precedente. L'ID è stato inserito nel meta di `index.html` **solo nel branch** `feature/ga4-consent-business-events`. I dati non risultano ancora verificati in DebugView: evitare il rilascio finché non sono completati i controlli.
 
 ## 1. Obiettivi aziendali
 
@@ -55,9 +55,9 @@ In fase di reportistica, confrontare utenti o sessioni con la **stessa unità di
 
 ## 5. Come completare l'attivazione — blocchi obbligatori
 
-1. Identificare e verificare **l'account Analytics corretto**, Property ID numerico e Measurement ID `G-...` dello stream **Medigal Web** per `https://www.medigal.it`. Evitare duplicazioni.
+1. **Completato nella configurazione precedente:** proprietà `569337043`, stream Web `G-H0Q91NS235`, sito `https://www.medigal.it`. Evitare duplicazioni. Prima dell'attivazione, confermare che siano ancora quelli attivi in GA4.
 2. Aggiornare l'informativa e validare il meccanismo di consenso su Italia/UE; esaminare cosa Google raccoglie automaticamente negli URL.
-3. Inserire **solo** l'ID verificato nel meta `medigal-ga4-measurement-id` nel branch. Mai caricare password, token o JSON di account di servizio nel repository.
+3. **Completato nel branch di anteprima:** inserito nel meta `medigal-ga4-measurement-id` l'ID verificato `G-H0Q91NS235`. Non inserire password, token o JSON di account di servizio nel repository.
 4. **Disabilitare la misurazione automatica delle visualizzazioni su cambi di cronologia (e l’eventuale `page_view` automatico)** in GA4 perché il codice implementa già visualizzazioni manuali anonime della SPA. Controllare anche eventi di modulo, click esterni e scorrimento. Con Tag Assistant/DebugView confermare esattamente un evento `page_view` per schermata reale senza slug o query.
 5. Controllare in browser reali i casi: senza consenso, rifiuto, accettazione, preferenze, revoca, navigazione React, filtri, FAQ, contatti e modulo, verificando le richieste di rete, l'assenza di doppioni e l'assenza di dati personali.
 6. Verificare gli eventi in DebugView e nei report in tempo reale della **sola proprietà Medigal**. Valutare dimensioni personalizzate per i parametri sopra e definire eventuali eventi chiave come **passaggi verso il contatto**, non lead confermati.
