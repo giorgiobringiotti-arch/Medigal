@@ -1,6 +1,6 @@
 # Medigal — piano di misurazione GA4 (in italiano)
 
-**Stato: GA4 collegato esclusivamente nel branch di anteprima; NON attivo in Production.** Proprietà dedicata **Medigal – Sito Web**: Property ID `569337043`; stream **Medigal Web**: Measurement ID `G-H0Q91NS235` (dopo H c'è uno zero), verificati nella configurazione precedente. L'ID è stato inserito nel meta di `index.html` **solo nel branch** `feature/ga4-consent-business-events`. I dati non risultano ancora verificati in DebugView: evitare il rilascio finché non sono completati i controlli.
+**Stato al 11 dicembre 2026: TAG PUBBLICATO IN PRODUCTION.** Proprietà Medigal – Sito Web: Property ID `569337043`; stream Medigal Web: Measurement ID `G-H0Q91NS235` (H seguita dal numero zero). Il sito `https://www.medigal.it` serve il file `analytics/medigal-analytics.js` e l’informativa dedicata; Vercel ha pubblicato dal commit `c1bdb4a650cd7dce92dc300c7cd29110ced820c5`. **Ricezione eventi in GA4 Tempo reale/DebugView ancora NON VERIFICATA**, perché l’accesso Admin e il report della proprietà non sono accessibili in questa chat. Il consenso è obbligatorio per la raccolta: senza accettazione non vengono inviati eventi.
 
 ## 1. Obiettivi aziendali
 
@@ -61,7 +61,7 @@ In fase di reportistica, confrontare utenti o sessioni con la **stessa unità di
 4. **Disabilitare la misurazione automatica delle visualizzazioni su cambi di cronologia (e l’eventuale `page_view` automatico)** in GA4 perché il codice implementa già visualizzazioni manuali anonime della SPA. Controllare anche eventi di modulo, click esterni e scorrimento. Con Tag Assistant/DebugView confermare esattamente un evento `page_view` per schermata reale senza slug o query.
 5. Controllare in browser reali i casi: senza consenso, rifiuto, accettazione, preferenze, revoca, navigazione React, filtri, FAQ, contatti e modulo, verificando le richieste di rete, l'assenza di doppioni e l'assenza di dati personali.
 6. Verificare gli eventi in DebugView e nei report in tempo reale della **sola proprietà Medigal**. Valutare dimensioni personalizzate per i parametri sopra e definire eventuali eventi chiave come **passaggi verso il contatto**, non lead confermati.
-7. Solo dopo l'esito positivo: approvare e unire la pull request; verificare il deployment sul sito in Production.
+7. **Rilasciato:** pull request #2 unita, Vercel Production `READY`, HTML e asset Analytics rispondono con status HTTP 200 sul dominio ufficiale. Ancora da fare: verificare la ricezione reale in GA4 con sessione che abbia acconsentito; eseguire il controllo di duplicazione degli eventi pagina in Admin.
 
 **Verifiche logiche aggiornate (11 dicembre 2026): 26 controlli su 26 superati** nell'ambiente browser simulato sul file JavaScript effettivo del branch. I casi coprono ID assente/errato, consenso, rifiuto e revoca; eventi autonomi telefono/WhatsApp/email; pagine SPA e filtri senza doppi conteggi; apertura FAQ, modulo e handoff WhatsApp; `page_location` e `page_title` generici senza query o slug; assenza di dati del modulo e prodotto nei nuovi eventi. Non sono test end-to-end su dispositivi né confermano ricezione GA4.
 
@@ -77,3 +77,11 @@ In fase di reportistica, confrontare utenti o sessioni con la **stessa unità di
 ## Aggiornamento del tracciamento — 11 dicembre 2026
 
 Il tracciamento del tap sul numero di telefono è stato separato in `clic_numero_telefono`. I link diretti WhatsApp ed email inviano rispettivamente `clic_whatsapp` e `clic_email`: così i contatori della dashboard sono leggibili senza dover registrare dimensioni personalizzate aggiuntive. La visualizzazione pagina gestita dal codice è resa generica per non trasmettere il dispositivo consultato. Nuova verifica end-to-end con configurazione GA4 reale ancora necessaria prima del rilascio.
+
+
+## Stato post-deployment — 11 dicembre 2026
+
+- **Verificato direttamente:** `https://www.medigal.it/` include il meta `G-H0Q91NS235`, il file JS GA4 e lo stile del consenso; gli URL `/analytics/medigal-analytics.js`, `/analytics/medigal-consent.css` e `/analytics/informativa-analytics.html` rispondono 200.
+- **Non verificabile da questa chat:** arrivo degli hit su GA4 Tempo reale, impostazioni Enhanced Measurement dello stream, eventuali filtri dati e il comportamento reale su iOS/Android dopo l'accettazione. Non affermare che le conversioni siano state ricevute fino a tale conferma.
+- **Configurazione importante:** lo stream è stato creato con misurazione avanzata attiva, ma il codice esegue `page_view` manuale con URL generici; Google documenta che il rilevamento History degli eventi di pagina potrebbe inviare ulteriori `page_view` indipendentemente da `send_page_view: false`. **Disattivare 'Modifiche alle pagine basate su eventi della cronologia del browser' nell'Admin GA4** e verificare esattamente un `page_view` per navigazione.
+- **Verifica rapida:** aprire da Safari `https://www.medigal.it`, accettare le statistiche, visitare 2 pagine, cliccare il numero (annullare la chiamata), leggere nella proprietà `569337043` la scheda **Conteggio eventi per nome evento** nel report **Tempo reale**: attesi `page_view` e `clic_numero_telefono`. I report standard possono richiedere più tempo.
