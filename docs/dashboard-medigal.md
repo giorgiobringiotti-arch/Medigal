@@ -2,7 +2,7 @@
 
 **Progetto:** futura dashboard privata di Medigal, basata sull'architettura e sul modello visuale del progetto GitHub **`giorgiobringiotti-arch/due-noci-analytics`**, ma con dati e indicatori distinti. La dashboard di Casa I Due Noci NON deve essere modificata o ricollegata a Medigal.
 
-**Stato:** specifiche di prodotto e contratto dati preparati; dashboard **non ancora distribuita**. La proprietà Medigal è stata verificata (Property ID `569337043`, Measurement ID `G-H0Q91NS235`) e il tag è collegato **solo al branch di anteprima**. Mancano ancora attivazione sul sito pubblico e accesso GA4 di lettura lato server.
+**Stato:** dashboard **non ancora costruita né distribuita** e momentaneamente fuori ambito. Il tag GA4 è pubblicato sul sito Medigal dal 11 dicembre 2026 (Property ID `569337043`, Measurement ID `G-H0Q91NS235`), ma manca la conferma degli eventi in Tempo reale e DebugView. Non attivare alcuna dashboard prima della richiesta successiva dell'utente.
 
 ## Obiettivo cliente
 
