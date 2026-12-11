@@ -59,12 +59,42 @@
     return "contenuto";
   }
 
+  // Solo percorsi generici: mai nomi di dispositivi, query string o titoli dinamici.
+  function paginaSicura() {
+    const area = areaSito();
+    const pagine = {
+      pagina_iniziale: ["/", "Pagina iniziale"],
+      catalogo: ["/prodotti", "Catalogo"],
+      scheda_dispositivo: ["/prodotti/scheda", "Scheda dispositivo"],
+      contatti: ["/contatti", "Contatti"],
+      domande_frequenti: ["/faq", "Domande frequenti"]
+    };
+    const altrePagine = {
+      "/come-funziona": "Come funziona",
+      "/consegna-assistenza": "Consegna e assistenza",
+      "/chi-siamo": "Chi siamo",
+      "/noleggio-elettromedicali-lecce": "Servizi a Lecce",
+      "/privacy": "Privacy e cookie"
+    };
+    const path = location.pathname.endsWith("/") && location.pathname !== "/"
+      ? location.pathname.slice(0, -1) : location.pathname;
+    const result = pagine[area] || [
+      Object.hasOwn(altrePagine, path) ? path : "/altre-pagine",
+      altrePagine[path] || "Altre pagine"
+    ];
+    return { page_location: location.origin + result[0], page_title: result[1] + " | Medigal" };
+  }
+
   function send(name, properties) {
     if (choice !== "granted" || !tagInitialized || typeof window.gtag !== "function") return;
     window.gtag("event", name, Object.assign({
       send_to: measurementId,
       area_sito: areaSito()
-    }, properties || {}));
+    }, paginaSicura(), properties || {}));
+  }
+
+  function inviaPagina() {
+    send("page_view"); // Nome tecnico standard Google, etichetta italiana nella dashboard.
   }
 
   function loadTag() {
@@ -82,7 +112,11 @@
       ad_personalization: "denied"
     });
     window.gtag("js", new Date());
+    const pagina = paginaSicura();
+    window.gtag("set", pagina);
     window.gtag("config", measurementId, {
+      ...pagina,
+      send_page_view: false,
       allow_google_signals: false,
       allow_ad_personalization_signals: false
     });
@@ -91,6 +125,7 @@
     script.async = true;
     script.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(measurementId);
     document.head.appendChild(script);
+    inviaPagina();
     if (areaSito() === "scheda_dispositivo") {
       send("visita_scheda_dispositivo");
     }
@@ -237,6 +272,12 @@
     if (location.pathname === lastPath) return;
     lastPath = location.pathname;
     formStarted = false;
+    if (choice === "granted" && tagInitialized) {
+      const pagina = paginaSicura();
+      window.gtag("set", pagina);
+      window.gtag("config", measurementId, { ...pagina, update: true, send_page_view: false });
+      inviaPagina();
+    }
     if (areaSito() === "scheda_dispositivo") send("visita_scheda_dispositivo");
   }
 
