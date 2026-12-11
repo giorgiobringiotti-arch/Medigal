@@ -38,31 +38,32 @@
   let tagInitialized = false;
   let formStarted = false;
   let lastPath = location.pathname;
+  let ultimoFiltro = new URLSearchParams(location.search).get("categoria") || "tutti";
 
   // Only coarse, non-personal categories. Never send message texts, form
   // values, phone numbers, emails, device names, URLs or product slugs.
-  function pageType() {
+  function areaSito() {
     const path = location.pathname.replace(/\/+$/, "") || "/";
-    if (path === "/") return "home";
-    if (path === "/prodotti") return "catalog";
-    if (/^\/prodotti\/[^/]+$/.test(path)) return "product_detail";
-    if (path === "/contatti") return "contact";
-    if (path === "/faq") return "faq";
-    return "information";
+    if (path === "/") return "pagina_iniziale";
+    if (path === "/prodotti") return "catalogo";
+    if (/^\/prodotti\/[^/]+$/.test(path)) return "scheda_dispositivo";
+    if (path === "/contatti") return "contatti";
+    if (path === "/faq") return "domande_frequenti";
+    return "altre_pagine";
   }
 
-  function placement(element) {
-    if (element.closest("header")) return "header";
-    if (element.closest("footer")) return "footer";
-    if (element.closest('[aria-label="Contattaci su WhatsApp"]')) return "floating";
-    return "content";
+  function posizionePulsante(element) {
+    if (element.closest("header")) return "intestazione";
+    if (element.closest("footer")) return "pie_di_pagina";
+    if (element.closest('[aria-label="Contattaci su WhatsApp"]')) return "pulsante_fisso";
+    return "contenuto";
   }
 
   function send(name, properties) {
     if (choice !== "granted" || !tagInitialized || typeof window.gtag !== "function") return;
     window.gtag("event", name, Object.assign({
       send_to: measurementId,
-      page_type: pageType()
+      area_sito: areaSito()
     }, properties || {}));
   }
 
@@ -91,8 +92,8 @@
     script.async = true;
     script.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(measurementId);
     document.head.appendChild(script);
-    if (pageType() === "product_detail") {
-      send("product_detail_view");
+    if (areaSito() === "scheda_dispositivo") {
+      send("visita_scheda_dispositivo");
     }
   }
 
@@ -172,36 +173,43 @@
 
   function trackClick(event) {
     if (!(event.target instanceof Element)) return;
+    if (areaSito() === "domande_frequenti") {
+      // Conta l'apertura di una risposta, non la chiusura. Nessun testo FAQ.
+      const domanda = event.target.closest('button[aria-controls][data-state="closed"]');
+      if (domanda && domanda.getAttribute("aria-expanded") === "false") {
+        send("apertura_domanda_frequente");
+      }
+    }
     const link = event.target.closest("a[href]");
     if (!link) return;
     const raw = link.getAttribute("href") || "";
-    const category = { page_type: pageType(), placement: placement(link) };
+    const category = { area_sito: areaSito(), posizione_pulsante: posizionePulsante(link) };
     if (/^tel:/i.test(raw)) {
-      send("contact_click", Object.assign({ channel: "phone" }, category));
+      send("clic_contatto", Object.assign({ canale_contatto: "telefono" }, category));
       return;
     }
     if (/^mailto:/i.test(raw)) {
-      send("contact_click", Object.assign({ channel: "email" }, category));
+      send("clic_contatto", Object.assign({ canale_contatto: "email" }, category));
       return;
     }
     let url;
     try { url = new URL(raw, location.href); } catch (_) { return; }
     if (url.hostname === "wa.me" || url.hostname === "api.whatsapp.com") {
-      send("contact_click", Object.assign({ channel: "whatsapp" }, category));
+      send("clic_contatto", Object.assign({ canale_contatto: "whatsapp" }, category));
       return;
     }
     // Never include ?prodotto=, product names or any URL in the event.
     if (url.origin === location.origin && url.pathname === "/contatti" &&
         /richiedi preventivo/i.test(link.textContent || "")) {
-      send("quote_cta_click", category);
+      send("clic_richiesta_preventivo", category);
     }
   }
 
   function trackFormStart(event) {
-    if (!(event.target instanceof Element) || formStarted || pageType() !== "contact") return;
+    if (!(event.target instanceof Element) || formStarted || areaSito() !== "contatti") return;
     if (!event.target.matches("input,textarea,select") || !event.target.closest("form")) return;
     formStarted = true;
-    send("quote_form_start");
+    send("inizio_modulo_preventivo");
   }
 
   // The bundled app validates the form and then calls window.open(wa.me...)
@@ -212,19 +220,27 @@
     const result = nativeOpen.apply(window, arguments);
     try {
       const destination = new URL(String(arguments[0]), location.href);
-      if (pageType() === "contact" && destination.hostname === "wa.me" &&
+      if (result && areaSito() === "contatti" && destination.hostname === "wa.me" &&
           destination.searchParams.has("text")) {
-        send("quote_form_handoff", { channel: "whatsapp" });
+        send("passaggio_whatsapp_preventivo", { canale_contatto: "whatsapp" });
       }
     } catch (_) {}
     return result;
   };
 
   function onRouteChange() {
+    const nuovoFiltro = new URLSearchParams(location.search).get("categoria") || "tutti";
+    if (location.pathname === "/prodotti" && nuovoFiltro !== ultimoFiltro) {
+      // Si registra l'uso del filtro, mai il nome della terapia o del prodotto.
+      send("selezione_filtro_catalogo", {
+        tipo_filtro: nuovoFiltro === "tutti" ? "tutti" : "categoria"
+      });
+    }
+    ultimoFiltro = nuovoFiltro;
     if (location.pathname === lastPath) return;
     lastPath = location.pathname;
     formStarted = false;
-    if (pageType() === "product_detail") send("product_detail_view");
+    if (areaSito() === "scheda_dispositivo") send("visita_scheda_dispositivo");
   }
 
   ["pushState", "replaceState"].forEach(function (method) {
