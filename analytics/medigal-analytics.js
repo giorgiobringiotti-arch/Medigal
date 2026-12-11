@@ -185,7 +185,7 @@
       '<div class="mg-consent-copy"><strong id="mg-consent-title">Privacy e statistiche</strong>' +
       '<p id="mg-consent-desc">Possiamo usare Google Analytics 4 per capire quali pagine sono più utili e migliorare il sito? ' +
       'Il tracciamento è facoltativo: se rifiuti, non carichiamo Analytics. Nessuna pubblicità personalizzata. ' +
-      '<a href="/privacy">Informativa privacy</a>.</p></div>' +
+      '<a href="/privacy">Privacy</a> · <a href="/analytics/informativa-analytics.html">Dettagli su Google Analytics</a>.</p></div>' +
       '<div class="mg-consent-actions">' +
       '<button type="button" class="mg-consent-button" data-medigal-choice="denied">Rifiuta</button>' +
       '<button type="button" class="mg-consent-button mg-consent-accept" data-medigal-choice="granted">Accetta</button>' +
