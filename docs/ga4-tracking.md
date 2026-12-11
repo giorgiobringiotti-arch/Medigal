@@ -61,7 +61,7 @@ In fase di reportistica, confrontare utenti o sessioni con la **stessa unità di
 6. Verificare gli eventi in DebugView e nei report in tempo reale della **sola proprietà Medigal**. Valutare dimensioni personalizzate per i parametri sopra e definire eventuali eventi chiave come **passaggi verso il contatto**, non lead confermati.
 7. Solo dopo l'esito positivo: approvare e unire la pull request; verificare il deployment sul sito in Production.
 
-**Verifiche logiche:** la sintassi JavaScript e simulazioni del flusso di consenso/eventi sono state testate separatamente; non costituiscono conferma browser end-to-end o ricezione dati in GA4.
+**Verifiche logiche (11 dicembre 2026): 23 controlli su 23 superati** nell'ambiente simulato sul codice effettivo del branch. I casi includono ID mancante/errato, consenso, rifiuto, riapertura preferenze, revoca, tutti i sette eventi, filtri ripetuti, assenza di testo del modulo e dati del prodotto nei nuovi eventi. Non costituiscono conferma browser end-to-end né ricezione dati in GA4.
 
 ## 6. Fonti ufficiali (consultate 11 dicembre 2026)
 
