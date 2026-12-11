@@ -34,6 +34,7 @@
   }
 
   let choice = readChoice();
+  let preferencesOpen = false;
   let tagInitialized = false;
   let formStarted = false;
   let lastPath = location.pathname;
@@ -110,6 +111,7 @@
 
   function choose(next) {
     const hadConsent = choice === "granted";
+    preferencesOpen = false;
     choice = next;
     saveChoice(next);
     if (next === "granted") {
@@ -130,12 +132,12 @@
   let banner, manageButton;
   function refreshBanner() {
     if (!banner || !manageButton) return;
-    banner.hidden = choice !== null;
-    manageButton.hidden = choice === null;
+    banner.hidden = choice !== null && !preferencesOpen;
+    manageButton.hidden = choice === null || preferencesOpen;
   }
 
   function showPreferences() {
-    choice = null; // Only UI state; persisted choice remains until a new decision.
+    preferencesOpen = true; // Keep existing consent until a new decision.
     refreshBanner();
     const reject = banner.querySelector('[data-medigal-choice="denied"]');
     if (reject) reject.focus();
