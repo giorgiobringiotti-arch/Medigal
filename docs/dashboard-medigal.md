@@ -2,7 +2,7 @@
 
 **Progetto:** futura dashboard privata di Medigal, basata sull'architettura e sul modello visuale del progetto GitHub **`giorgiobringiotti-arch/due-noci-analytics`**, ma con dati e indicatori distinti. La dashboard di Casa I Due Noci NON deve essere modificata o ricollegata a Medigal.
 
-**Stato:** specifiche di prodotto e contratto dati preparati; dashboard **non ancora distribuita**. Per ottenere dati reali serve una proprietà GA4 Medigal verificata e l'accesso di lettura lato server.
+**Stato:** specifiche di prodotto e contratto dati preparati; dashboard **non ancora distribuita**. La proprietà Medigal è stata verificata (Property ID `569337043`, Measurement ID `G-H0Q91NS235`) e il tag è collegato **solo al branch di anteprima**. Mancano ancora attivazione sul sito pubblico e accesso GA4 di lettura lato server.
 
 ## Obiettivo cliente
 
@@ -70,7 +70,7 @@ Sono necessarie variabili Vercel dedicate (`GA4_PROPERTY_ID`, `GA4_SERVICE_ACCOU
 
 ## Passaggi prima del rilascio
 
-- [ ] Verifica account Analytics, ID proprietà e ID stream Medigal (no duplicati).
+- [x] Verifica precedente della proprietà e dello stream Medigal: `569337043` / `G-H0Q91NS235`; verificare nuovamente in Admin prima del rilascio.
 - [ ] Attivazione degli eventi in Production dopo QA di consenso e navigazione.
 - [ ] Verifica ricezione in DebugView e Realtime di **Medigal**, inclusi tap `tel:` reali da iPhone.
 - [ ] Creazione dashboard separata con stessa struttura visiva Casa I Due Noci, personalizzata per Medigal e ospitata su progetto Vercel indipendente.
