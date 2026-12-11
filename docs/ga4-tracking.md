@@ -24,19 +24,21 @@ Il percorso da misurare è:
 | `clic_richiesta_preventivo` | Clic Richiedi preventivo | Clic su una CTA Richiedi preventivo che porta a /contatti | `area_sito`, `posizione_pulsante` | Interesse a un preventivo |
 | `inizio_modulo_preventivo` | Moduli iniziati | Primo ingresso in un campo del modulo /contatti, una volta per visita alla pagina | `area_sito` | Intenzione di compilare |
 | `passaggio_whatsapp_preventivo` | Passaggi a WhatsApp dal preventivo | Il form valido apre la finestra WhatsApp con messaggio preparato, se non bloccata dal browser | `canale_contatto` = `whatsapp`, `area_sito` | **Tentativo di contatto, non messaggio inviato né lead confermato** |
-| `clic_contatto` | Clic sui contatti | Clic diretto su telefono, WhatsApp o email | `canale_contatto`, `area_sito`, `posizione_pulsante` | Interesse per canale |
+| `clic_numero_telefono` | Tap sul numero di telefono | Clic su link `tel:` in qualunque sezione del sito | `area_sito`, `posizione_pulsante` | **Tentativo di chiamata, NON chiamata completata** |
+| `clic_whatsapp` | Tap su WhatsApp | Clic sui link diretti `wa.me` | `area_sito`, `posizione_pulsante` | Apertura del canale WhatsApp (NON messaggio inviato) |
+| `clic_email` | Tap sull'email | Clic su link `mailto:` | `area_sito`, `posizione_pulsante` | Apertura del canale email (NON invio confermato) |
 | `apertura_domanda_frequente` | Risposte FAQ aperte | Apertura di una risposta nella pagina FAQ; non conta le chiusure | `area_sito` | Interesse per chiarimenti (senza testo della domanda) |
 
-**Nomi dei parametri:** `area_sito`, `posizione_pulsante`, `canale_contatto`, `tipo_filtro`. I valori di canale sono `telefono`, `email` e `whatsapp`; quelli di posizione sono `intestazione`, `pie_di_pagina`, `pulsante_fisso` e `contenuto`. Non vengono passati numeri telefonici, indirizzi email o testi dei messaggi.
+**Nomi dei parametri:** `area_sito`, `posizione_pulsante`, `canale_contatto`, `tipo_filtro`. `canale_contatto=whatsapp` è usato nel passaggio dal modulo; per i tap diretti il canale è già nel nome evento. I valori di posizione sono `intestazione`, `pie_di_pagina`, `pulsante_fisso` e `contenuto`. Non vengono passati numeri telefonici, indirizzi email o testi dei messaggi.
 
-**Eventi automatici Google:** `page_view`, `session_start` e gli altri eventi tecnici di Google mantengono per obbligo i loro nomi standard; la dashboard ne presenta le etichette in italiano. Non creare un secondo evento personalizzato per conteggiare le stesse visualizzazioni. `generate_lead` non viene inviato perché manca una conferma effettiva di ricezione del contatto.
+**Eventi Google:** `page_view`, `session_start` e gli altri eventi tecnici conservano i nomi standard. In questa versione `page_view` è emesso **manualmente** su ingresso e cambio pagina reale (non per un semplice filtro del catalogo) con `page_location` e `page_title` generici e privi di URL dispositivo/query string. È **obbligatorio disattivare la raccolta automatica delle visualizzazioni tramite history events** nella configurazione dello stream GA4 prima di andare live, altrimenti si rischiano conteggi doppi. Verificare anche la misurazione avanzata di moduli e click esterni. `generate_lead` non è emesso: non abbiamo una conferma di ricezione di preventivo o messaggio.
 
 ## 3. Indicatori della futura dashboard
 
 - Visite e utenti; provenienza del traffico, coinvolgimento e pagine consultate: da GA4 standard.
 - Schede dispositivo consultate.
 - Clic Richiedi preventivo, moduli iniziati, passaggi a WhatsApp dal preventivo.
-- Clic di contatto per canale (telefono / WhatsApp / email) e per punto del sito.
+- **Tap sul numero di telefono** (KPI autonomo), clic su WhatsApp ed email e loro posizione sul sito.
 - Utilizzo del filtro del catalogo e apertura di risposte FAQ.
 - Andamento temporale e confronto dei periodi. Nessun "preventivo ricevuto", "chiamata completata" o "noleggio concluso" finché non esiste una fonte che confermi tali fatti.
 
@@ -48,7 +50,7 @@ In fase di reportistica, confrontare utenti o sessioni con la **stessa unità di
 - Con ID valido, la raccolta analytics è opt-in: il tag Google non viene scaricato prima del consenso, e dopo il rifiuto resta disattivato.
 - Sono negati `ad_storage`, `ad_user_data`, `ad_personalization`; nessuna personalizzazione pubblicitaria. Il consenso analytics può essere modificato tramite il pulsante Cookie.
 - Il codice non copia in eventi GA4 nomi, telefoni, email, città, campi del form, contenuto WhatsApp, nomi/slugs dei dispositivi, categorie terapeutiche o testo delle FAQ.
-- **Verifica ulteriore richiesta:** il tracciamento automatico delle pagine da parte di Google può includere `page_location` e il titolo, tra cui URL con `?prodotto=` o slug. È necessario rivedere e, se necessario, minimizzare questi valori prima dell'attivazione, specialmente per un sito relativo a prodotti sanitari.
+- **Minimizzazione implementata nel tag custom:** i report `page_view` utilizzano URL e titoli generici (es. `/prodotti/scheda`, mai slug o `?prodotto=`). Resta da controllare quali informazioni siano raccolte dagli altri eventi automatici della misurazione avanzata e dai tag eventualmente già presenti su Production.
 - L'informativa privacy/cookie esistente deve essere aggiornata per descrivere esattamente il fornitore Analytics, finalità, durata, modalità di rifiuto/revoca e trattamento dei dati. La presenza di questa bozza non sostituisce una verifica di conformità.
 
 ## 5. Come completare l'attivazione — blocchi obbligatori
@@ -56,12 +58,12 @@ In fase di reportistica, confrontare utenti o sessioni con la **stessa unità di
 1. Identificare e verificare **l'account Analytics corretto**, Property ID numerico e Measurement ID `G-...` dello stream **Medigal Web** per `https://www.medigal.it`. Evitare duplicazioni.
 2. Aggiornare l'informativa e validare il meccanismo di consenso su Italia/UE; esaminare cosa Google raccoglie automaticamente negli URL.
 3. Inserire **solo** l'ID verificato nel meta `medigal-ga4-measurement-id` nel branch. Mai caricare password, token o JSON di account di servizio nel repository.
-4. Verificare che **Misurazione avanzata > Visualizzazioni di pagina** rilevi i cambi di pagina basati sulla cronologia (React SPA), senza un secondo tracciamento manuale `page_view`. Se si attiva una strategia manuale, disabilitare quella automatica prima. Verificare anche la configurazione delle interazioni con i moduli per evitare interpretazioni sbagliate di `form_submit`.
+4. **Disabilitare la misurazione automatica delle visualizzazioni su cambi di cronologia (e l’eventuale `page_view` automatico)** in GA4 perché il codice implementa già visualizzazioni manuali anonime della SPA. Controllare anche eventi di modulo, click esterni e scorrimento. Con Tag Assistant/DebugView confermare esattamente un evento `page_view` per schermata reale senza slug o query.
 5. Controllare in browser reali i casi: senza consenso, rifiuto, accettazione, preferenze, revoca, navigazione React, filtri, FAQ, contatti e modulo, verificando le richieste di rete, l'assenza di doppioni e l'assenza di dati personali.
 6. Verificare gli eventi in DebugView e nei report in tempo reale della **sola proprietà Medigal**. Valutare dimensioni personalizzate per i parametri sopra e definire eventuali eventi chiave come **passaggi verso il contatto**, non lead confermati.
 7. Solo dopo l'esito positivo: approvare e unire la pull request; verificare il deployment sul sito in Production.
 
-**Verifiche logiche (11 dicembre 2026): 23 controlli su 23 superati** nell'ambiente simulato sul codice effettivo del branch. I casi includono ID mancante/errato, consenso, rifiuto, riapertura preferenze, revoca, tutti i sette eventi, filtri ripetuti, assenza di testo del modulo e dati del prodotto nei nuovi eventi. Non costituiscono conferma browser end-to-end né ricezione dati in GA4.
+**Verifiche logiche precedenti (11 dicembre 2026): 23 controlli su 23 superati** nell'ambiente simulato sul codice effettivo del branch. I casi includono ID mancante/errato, consenso, rifiuto, riapertura preferenze, revoca, tutti i sette eventi, filtri ripetuti, assenza di testo del modulo e dati del prodotto nei nuovi eventi. Non costituiscono conferma browser end-to-end né ricezione dati in GA4.
 
 ## 6. Fonti ufficiali (consultate 11 dicembre 2026)
 
@@ -70,3 +72,8 @@ In fase di reportistica, confrontare utenti o sessioni con la **stessa unità di
 - Google Analytics, misurare React e altre SPA: https://developers.google.com/analytics/devguides/collection/ga4/single-page-applications?hl=it
 - Google, consenso dei tag: https://developers.google.com/tag-platform/security/guides/consent?consentmode=basic
 - Garante per la protezione dei dati personali, FAQ cookie: https://www.garanteprivacy.it/faq/cookie
+
+
+## Aggiornamento del tracciamento — 11 dicembre 2026
+
+Il tracciamento del tap sul numero di telefono è stato separato in `clic_numero_telefono`. I link diretti WhatsApp ed email inviano rispettivamente `clic_whatsapp` e `clic_email`: così i contatori della dashboard sono leggibili senza dover registrare dimensioni personalizzate aggiuntive. La visualizzazione pagina gestita dal codice è resa generica per non trasmettere il dispositivo consultato. Nuova verifica end-to-end con configurazione GA4 reale ancora necessaria prima del rilascio.
