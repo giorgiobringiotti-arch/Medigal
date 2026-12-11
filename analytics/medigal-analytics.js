@@ -183,17 +183,17 @@
     const raw = link.getAttribute("href") || "";
     const category = { area_sito: areaSito(), posizione_pulsante: posizionePulsante(link) };
     if (/^tel:/i.test(raw)) {
-      send("clic_contatto", Object.assign({ canale_contatto: "telefono" }, category));
+      send("clic_numero_telefono", category);
       return;
     }
     if (/^mailto:/i.test(raw)) {
-      send("clic_contatto", Object.assign({ canale_contatto: "email" }, category));
+      send("clic_email", category);
       return;
     }
     let url;
     try { url = new URL(raw, location.href); } catch (_) { return; }
     if (url.hostname === "wa.me" || url.hostname === "api.whatsapp.com") {
-      send("clic_contatto", Object.assign({ canale_contatto: "whatsapp" }, category));
+      send("clic_whatsapp", category);
       return;
     }
     // Non includere nome prodotto, query string o URL nell'evento.
